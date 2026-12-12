@@ -1,0 +1,693 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'">
+<meta name="theme-color" content="#ffffff">
+<meta name="description" content="Откройте пример с вымышленными кинопоказами. Сравните две таблицы и скачайте отчёт о том, где не хватает мест.">
+<title>Сверка мест — пример сравнения таблиц</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23002FA7'/%3E%3Cpath d='M9 17V9Q9 6 12 6H20Q23 6 23 9V17M6 15V22H26V15M10 22V26M22 22V26' stroke='white' stroke-width='3' fill='none'/%3E%3C/svg%3E">
+<style>*{box-sizing:border-box}
+:root{--blue:#002FA7;--line:#d9dae0;--ink:#131417;--sub:#595e69;--soft:#f7f7f8;color:var(--ink);font:16px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;background:#fff;font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+body,figure,h1,h2,p{margin:0}
+button{color:inherit;font:inherit;letter-spacing:-.02em;line-height:1.28;border:1px solid var(--line);padding:.8rem 1rem;background:white;border-radius:8px;cursor:pointer;font-weight:550;display:inline-flex;align-items:center;justify-content:center;gap:9px;transition:background .16s,color .16s,border .16s}
+button:hover:not(:disabled){background:var(--soft);border-color:#9b9faa}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:4px}
+button:disabled{background:#e8e9ed;color:#676b74;cursor:default;border-color:transparent}
+button.plain{background:none;border:0;padding:6px 0;border-radius:0}
+button.plain:hover:not(:disabled){background:none;color:var(--blue);text-decoration:underline;text-underline-offset:4px}
+button.primary:not(:disabled){background:var(--blue);border-color:transparent;color:#fff}
+button.primary:hover:not(:disabled){background:#002481}
+button.ink{color:var(--blue)}
+.icons{position:absolute;width:0;height:0;overflow:hidden}
+.icon{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.wrap{width:min(1160px,90%);margin:auto}
+header{border-bottom:1px solid var(--line)}
+.bar,.actions,.titleRow,.tools,.filters,footer,#try,.step{display:flex;align-items:center;gap:16px}
+.bar,.titleRow,.tools{justify-content:space-between}
+.bar{min-height:76px}
+.brand{font-size:1.48rem;font-weight:720;letter-spacing:-.034em}
+.logo{width:35px;height:35px;color:var(--blue)}
+.hero{display:grid;grid-template-columns:1.1fr 1fr;gap:5%;align-items:center;padding:clamp(54px,6.1vw,96px) 0}
+h1{font-size:clamp(3.2rem,6.3vw,5.75rem);letter-spacing:-.042em;font-weight:650;line-height:1.02}
+.copy p,#advice{max-width:45ch;color:var(--sub);font-size:clamp(1.05rem,1.5vw,1.32rem);letter-spacing:-.008em;line-height:1.43;margin:24px 0 30px}
+.actions,.tools,#try{flex-wrap:wrap}
+.actions span,.fine,footer,.drop small{color:var(--sub);font-size:.92rem;font-weight:400}
+.large{padding:1rem 1.48rem;font-size:1.12rem}
+.large .icon{width:18px;height:18px}
+.ticket{display:grid;grid-template-columns:81% 19%;color:white;background:var(--blue);border-radius:16px;position:relative;transform:rotate(5deg);width:95%;justify-self:center;container-type:inline-size}
+.ticket:after,.ticket:before{content:"";position:absolute;background:white;width:5.7%;aspect-ratio:1;border-radius:50%;left:81%;transform:translate(-50%,-50%);top:0}
+.ticket:after{top:100%}
+.face{padding:7cqw}
+.ticketTop,.ticketFoot{display:flex;align-items:center;justify-content:space-between;gap:1cqw;font-size:4.6cqw;letter-spacing:-.035em;line-height:1.15}
+.ticketTop span{font-size:4.2cqw}
+.chairs{display:grid;grid-template-columns:repeat(5,1fr) 4cqw repeat(5,1fr);margin:7cqw 0;gap:1.1cqw}
+.chairs svg{width:100%;height:auto;aspect-ratio:1}
+.chairs svg:nth-child(10n+6){grid-column:7}
+.ticketFoot{font-size:3.85cqw}
+.ticketFoot span{opacity:.83}
+.ticketFoot b{background:#fff;color:var(--blue);font-size:3.55cqw;border-radius:5px;padding:1.9cqw 2.4cqw;letter-spacing:-.025em}
+.stub{border-left:2px dashed #ffffff80;display:flex;align-items:center;justify-content:space-between;flex-direction:column;padding:7cqw 0;font-size:3.2cqw;line-height:1.22;letter-spacing:-.04em}
+.stub span{font-size:2.9cqw;letter-spacing:.03em}
+.barcode{width:10cqw;flex:1;margin:2.6cqw 0;background:repeating-linear-gradient(white 0 2px,transparent 2px 4px,white 4px 5px,transparent 5px 8px,white 8px 13px,transparent 13px 15px,white 15px 16px,transparent 16px 18px,white 18px 21px,transparent 21px 24px,white 24px 25px,transparent 25px 26px)}
+.upload{border-top:1px solid var(--line);padding:33px 0 38px}
+h2{font-size:clamp(1.55rem,2.4vw,2rem);line-height:1.14;letter-spacing:-.03em;font-weight:630}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:22px 0}
+.slot{position:relative;min-width:0}
+.drop{width:100%;min-height:108px;padding:22px;gap:16px;text-align:left;justify-content:start;background:var(--soft);border:1px dashed #afb2bb;border-radius:10px;font-size:1.1rem}
+.drop>span{min-width:0;flex:1}
+.drop small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:5px;letter-spacing:normal}
+.drop .icon{width:28px;height:28px;color:var(--blue)}
+.drop .plus{width:23px}
+.drop.drag,.drop:hover:not(:disabled){border-color:var(--blue);background:#f3f5fc}
+.drop.loaded{border-style:solid;border-color:var(--blue);padding-right:62px;background:white}
+.drop.loaded .plus{display:none}
+.remove{position:absolute;right:13px;top:50%;transform:translateY(-50%);padding:9px;border:none}
+#error{padding:.8rem 1rem;line-height:1.45;margin-bottom:16px;background:var(--soft);border-left:3px solid var(--ink);overflow-wrap:anywhere}
+footer.wrap{border-top:1px solid var(--line);padding:22px 0 36px;gap:9px;align-items:flex-start}
+footer .end{margin-left:auto}
+footer .icon{width:17px}
+#report{padding:36px 0 44px}
+.eyebrow{font-weight:550;color:var(--blue)}
+#headline{margin-top:24px;line-height:1.05;font-size:clamp(2.4rem,4.6vw,4.4rem);outline:none;overflow-wrap:anywhere}
+#advice{max-width:74ch;margin:16px 0 25px;overflow-wrap:anywhere}
+#try{background:var(--soft);padding:15px 20px;gap:10px 19px;margin:22px 0 30px;border-radius:9px}
+.step{gap:0;align-items:stretch}
+.step button{font-size:1.28rem;min-width:42px;padding:6px 10px;border-radius:6px 0 0 6px}
+.step button:last-child{border-radius:0 6px 6px 0}
+output{display:grid;place-items:center;min-width:49px;font-weight:650;border-block:1px solid var(--line);background:white}
+#impact{color:var(--blue);font-weight:550}
+#restore{margin-left:auto}
+.filters{gap:6px;flex-wrap:wrap}
+.filters button{font-weight:500;border-color:transparent;color:var(--sub);padding:.66rem .8rem}
+.filters button[aria-pressed=true]{color:white;background:var(--ink)}
+.results{margin-top:18px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+table{width:100%;border-spacing:0;text-align:right;font-size:1rem}
+td,th{padding:14px 15px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{background:var(--soft);font-size:.9rem;font-weight:500;color:var(--sub)}
+th:first-child,td:first-child,th:last-child,td:last-child{text-align:left}
+td:first-child{max-width:34ch;overflow-wrap:anywhere;font-weight:590}
+td:last-child{max-width:30ch}
+td small{display:block;font-weight:400;color:var(--sub);font-size:.875rem;margin-top:3px}
+tr:last-child td{border-bottom:0}
+tr.problem td:last-child{font-weight:650;color:var(--blue)}
+tr.problem td:first-child{box-shadow:inset 4px 0 var(--blue)}
+#none{padding:25px;text-align:center;color:var(--sub)}
+.fine{margin-top:16px}
+dialog{border:none;width:min(610px,94%);border-radius:14px;color:inherit;padding:clamp(20px,4vw,34px);max-height:92dvh}
+dialog::backdrop{background:#070b1f80}
+dialog p{margin:18px 0;line-height:1.45;color:var(--sub)}
+dialog .actions{gap:10px}
+#dismiss{padding:7px}
+.example{display:grid;grid-template-columns:auto 1fr auto auto;font-size:.94rem}
+.example div{padding:9px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.example div:nth-child(-n+4){background:var(--soft);font-weight:600}
+@media(max-width:980px){
+.wrap{width:92%}.hero{gap:2%;grid-template-columns:1fr 1fr}.actions{gap:10px}.large{padding:.9rem 1rem;font-size:1rem}
+.drop{padding:16px;gap:11px}.tools{gap:14px}.filters button{font-size:.95rem}
+td,th{padding:12px 9px}.ticket{width:93%}
+}
+@media(max-width:760px){
+.wrap{width:90%}.bar{min-height:64px}#report .titleRow{align-items:flex-start}#reset{white-space:nowrap;padding:0;line-height:1.45}.brand{font-size:1.22rem;gap:6px}.logo{width:28px;height:28px}#how{font-size:.9rem;gap:6px}
+.hero{display:flex;flex-direction:column;align-items:start;padding:38px 0;gap:32px}
+h1{font-size:clamp(3.05rem,12.4vw,4.8rem);line-height:1.01}
+.copy p{margin:16px 0 20px;font-size:1.07rem}
+.ticket{max-width:395px;width:94%;align-self:center;transform:rotate(3deg)}
+.upload{padding:26px 0}.upload .titleRow{align-items:flex-start;flex-direction:column;gap:5px}.fields{grid-template-columns:1fr;gap:12px;margin:14px 0 18px}
+.drop{min-height:86px}.drop small,.actions span,footer.wrap{font-size:.88rem}
+.actions.bottom{align-items:start;flex-direction:column}.bottom button{width:100%}
+footer.wrap{display:grid;grid-template-columns:18px 1fr;align-items:start}.end{grid-column:2;margin:0!important}
+#report{padding:22px 0 32px}.titleRow{gap:8px}.titleRow button,.eyebrow{font-size:.92rem}
+#try{padding:14px;gap:12px}#try label{width:100%}#restore{margin:0}
+#impact{font-size:.93rem}
+.tools{flex-direction:column-reverse;align-items:stretch;gap:20px}
+.filters{gap:3px}.filters button{font-size:.9rem;padding:.68rem .48rem}
+.results{border:0;border-radius:0;overflow:visible}
+table,tbody{display:block}thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+tr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-bottom:14px}
+td,td:first-child,td:last-child{text-align:left;max-width:none;overflow-wrap:anywhere;border:none;padding:10px}
+td:first-child,td:last-child{grid-column:span 4}
+td:first-child{font-size:1.1rem;border-bottom:1px solid var(--line);padding:14px 10px}
+td:last-child{background:var(--soft)}
+td[data-label]:before{display:block;content:attr(data-label);font-size:.84rem;margin-bottom:5px;color:var(--sub)}
+.example{font-size:.875rem}.example div{padding:7px 4px}
+}
+@media(max-width:390px){#how .icon{display:none}.actions span{width:100%}.copy .primary{width:100%}.copy .actions span{text-align:center}.filters button{padding:.65rem .38rem}.filters{justify-content:space-between}.brand{font-size:1.16rem}td{padding:8px 6px}}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="icons">
+<defs>
+<symbol id="seat" viewBox="0 0 32 32"><path fill="currentColor" d="M5.5 16V8c0-3.3 2.5-5 5.2-5h10.6c2.7 0 5.2 1.7 5.2 5v8h-2v3H7.5v-3z"/><path d="M3 16v7.5h26V16M8 24v4m16-4v4" fill="none" stroke="currentColor" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M12 6c-3-2-6-2-10-1v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1v14"/></symbol>
+<symbol id="sheet" viewBox="0 0 24 24"><rect x="3" y="3" height="18" width="18" rx="2"/><path d="M3 9h18M3 15h18M10 9v12"/></symbol>
+<symbol id="save" viewBox="0 0 24 24"><path d="M4 16v4h16v-4M12 3v12m-5-5 5 5 5-5"/></symbol>
+<symbol id="lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 14v3"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14m0-14L5 19"/></symbol>
+<symbol id="add" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 4c0-1 1-1.6 2-1l13 8c1 .6 1 1.4 0 2L8 21c-1 .6-2 0-2-1z"/></symbol>
+</defs>
+</svg>
+<header><div class="wrap bar">
+<button class="brand plain" id="home"><svg aria-hidden="true" class="logo"><use href="#seat"/></svg>Сверка мест</button>
+<button class="plain" id="how"><svg class="icon" aria-hidden="true"><use href="#book"/></svg>Формат таблиц</button>
+</div></header>
+<main class="wrap">
+<noscript>Чтобы открыть интерактивный пример, включите JavaScript в браузере.</noscript>
+<section id="start">
+<div class="hero">
+<div class="copy">
+<h1>Всем хватит<br>мест в зале?</h1>
+<p>Сравните две таблицы с заявками на кинопоказы. Узнайте, где не хватает мест и на каких сеансах они освободились.</p>
+<div class="actions"><button id="sample" class="primary large"><svg class="icon" aria-hidden="true"><use href="#play"/></svg>Открыть пример</button><span>Без загрузки файлов</span></div>
+</div>
+<figure class="ticket" aria-label="Пример сеанса. На 20 мест поступило 23 заявки, не хватает трёх мест.">
+<div class="face">
+<div class="ticketTop"><strong>Ночной экспресс</strong><span>19:30</span></div>
+<div class="chairs" id="chips" aria-hidden="true"></div>
+<div class="ticketFoot"><div>23 заявки<br><span>20 мест</span></div><b>Нужно ещё 3 места</b></div>
+</div>
+<div class="stub" aria-hidden="true"><b>ЗАЛ 02</b><div class="barcode"></div><span>КП-104</span></div>
+</figure>
+</div>
+<section class="upload" id="upload">
+<div class="titleRow"><h2>Сравнить свои таблицы</h2><button class="plain ink" id="formats">Скачать образцы Excel</button></div>
+<div class="fields">
+<div class="slot"><input type="file" id="before" accept=".xlsx,.csv,.tsv" hidden>
+<button class="drop" type="button" data-i="0"><svg class="icon" aria-hidden="true"><use href="#sheet"/></svg><span><b>Исходная версия</b><small>Выбрать или перетащить файл</small></span><svg class="icon plus" aria-hidden="true"><use href="#add"/></svg></button><button type="button" class="remove" hidden aria-label="Убрать исходную версию"><svg class="icon" aria-hidden="true"><use href="#close"/></svg></button></div>
+<div class="slot"><input type="file" id="after" accept=".xlsx,.csv,.tsv" hidden>
+<button class="drop" type="button" data-i="1"><svg class="icon" aria-hidden="true"><use href="#sheet"/></svg><span><b>Новая версия</b><small>Выбрать или перетащить файл</small></span><svg class="icon plus" aria-hidden="true"><use href="#add"/></svg></button><button type="button" class="remove" hidden aria-label="Убрать новую версию"><svg class="icon" aria-hidden="true"><use href="#close"/></svg></button></div>
+</div>
+<p role="alert" id="error" hidden></p>
+<div class="actions bottom"><button class="primary" id="compare" disabled>Сравнить таблицы</button><span id="hint" role="status">XLSX или CSV, до 2 МБ каждый</span></div>
+</section>
+</section>
+<section id="report" hidden>
+<div class="titleRow"><span class="eyebrow" id="tag"></span><button class="plain ink" id="reset">К таблицам</button></div>
+<h1 tabindex="-1" id="headline"></h1>
+<p id="advice"></p>
+<div id="try" hidden><label for="count">Заявки на «Ночной экспресс»</label><div class="step"><button id="less" aria-label="Убрать одну заявку">−</button><output id="count">23</output><button id="more" aria-label="Добавить одну заявку">+</button></div><span id="impact" aria-live="polite"></span><button id="restore" class="plain ink" hidden>Вернуть 23</button></div>
+<div class="tools"><div class="filters" role="group" aria-label="Строки отчёта">
+<button id="all" aria-pressed="true" data-filter="all">Все</button><button id="short" aria-pressed="false" data-filter="short">Не хватает мест</button><button id="diff" aria-pressed="false" data-filter="diff">Изменения</button></div>
+<button class="primary" id="export"><svg aria-hidden="true" class="icon"><use href="#save"/></svg>Скачать отчёт Excel</button></div>
+<div class="results">
+<table><thead><tr><th>Сеанс</th><th>Заявок было</th><th>Стало</th><th>Разница</th><th>Мест</th><th>Результат</th></tr></thead><tbody id="lines"></tbody></table>
+<p id="none" hidden>По этому фильтру строк нет.</p>
+</div>
+<p class="fine" id="scope"></p>
+</section>
+</main>
+<footer class="wrap"><svg class="icon" aria-hidden="true"><use href="#lock"/></svg><span>Файлы обрабатываются в браузере и никуда не отправляются.</span><span class="end">Данные примера вымышлены.</span></footer>
+<dialog id="format" aria-labelledby="formatTitle">
+<div class="titleRow"><h2 id="formatTitle">Формат таблиц</h2><button class="plain" id="dismiss" aria-label="Закрыть"><svg class="icon" aria-hidden="true"><use href="#close"/></svg></button></div>
+<p>Одна строка — один сеанс. В обеих таблицах нужны четыре столбца. Код одного и того же сеанса должен совпадать.</p>
+<div class="example"><div>Код</div><div>Сеанс</div><div>Заявки</div><div>Мест</div><div>КП-104</div><div>Ночной экспресс · 19:30</div><div>23</div><div>20</div></div>
+<p>Считаем одну заявку за одно место. Укажите целые числа от 0 до 1 000 000. Код должен быть уникальным. Для кодов с нулями в начале выберите в Excel формат «Текст».</p>
+<p>Загрузите первый лист XLSX без формул или CSV в UTF-8 с разделителем «точка с запятой», запятой или табуляцией. До 2 000 сеансов и 2 МБ на файл. Используйте данные без имён и контактов.</p>
+<div class="actions"><button id="template0"><svg class="icon" aria-hidden="true"><use href="#save"/></svg>Исходная версия</button><button id="template1"><svg class="icon" aria-hidden="true"><use href="#save"/></svg>Новая версия</button></div>
+</dialog>
+<script>(() => {
+  'use strict';
+  const MB = 1024 * 1024, ROWS = 2001, COLS = 80;
+  const encoder = new TextEncoder();
+  const fail = msg => { throw new Error(msg); };
+  const decode = bytes => {
+    try { return new TextDecoder('utf-8', { fatal: true }).decode(bytes); }
+    catch { fail('Не удалось прочитать текст. Сохраните таблицу в XLSX или CSV в кодировке UTF-8.'); }
+  };
+  const limitRows = n => { if (n > ROWS) fail('Оставьте заголовок и не более 2 000 строк с данными.'); };
+  const limitCols = n => { if (n > COLS) fail('Слишком много столбцов. Оставьте не более 80.'); };
+  const trimEnd = rows => {
+    while (rows.length && !rows[rows.length - 1].some(v => v.trim())) rows.pop();
+    if (!rows.length) fail('Таблица пуста. Проверьте первый лист и заголовки.');
+    return rows;
+  };
+
+  function csv(text) {
+    if (text.includes('\0')) fail('Сохраните CSV в кодировке UTF-8.');
+    const sep = /^sep=([;,\t])(?:\r\n|\r|\n)/i.exec(text);
+    if (sep) text = text.slice(sep[0].length);
+    const counts = new Map([[';', 0], [',', 0], ['\t', 0]]);
+    let quoted = false;
+    for (const ch of text) {
+      if (ch === '"') quoted = !quoted;
+      if (quoted) continue;
+      if (ch === '\n' || ch === '\r') break;
+      if (counts.has(ch)) counts.set(ch, counts.get(ch) + 1);
+    }
+    const delim = sep ? sep[1] : [...counts].sort((a,b) => b[1] - a[1])[0][0];
+    const rows = [];
+    let row = [], field = '', closed = false;
+    quoted = false;
+    for (let i = 0; i <= text.length; i++) {
+      const c = text[i];
+      if (quoted) {
+        if (c === undefined) fail('В CSV осталась незакрытая кавычка. Проверьте строку ' + (rows.length + 1) + '.');
+        if (c !== '"') field += c;
+        else if (text[i+1] === '"') { field += '"'; i++; }
+        else { quoted = false; closed = true; }
+      } else if (c === delim || c === '\n' || c === '\r' || c === undefined) {
+        if (c === undefined && !row.length && !field && !closed) break;
+        row.push(field);
+        limitCols(row.length);
+        field = '';
+        closed = false;
+        if (c !== delim) {
+          if (c === '\r' && text[i+1] === '\n') i++;
+          rows.push(row);
+          limitRows(rows.length);
+          row = [];
+        }
+      } else if (closed) {
+        if (c !== ' ' && c !== '\t') fail('Проверьте разделители и кавычки в строке ' + (rows.length + 1) + ' CSV.');
+      } else if (c === '"' && !field) quoted = true;
+      else field += c;
+    }
+    return trimEnd(rows);
+  }
+
+  const crcTable = Uint32Array.from({ length: 256 }, (_, n) => {
+    for (let i = 0; i < 8; i++) n = (n >>> 1) ^ ((n & 1) ? 0xedb88320 : 0);
+    return n;
+  });
+  function crc32(bytes) {
+    let v = -1;
+    for (const b of bytes) v = (v >>> 8) ^ crcTable[(v ^ b) & 255];
+    return (v ^ -1) >>> 0;
+  }
+  function zipReader(bytes) {
+    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    const u16 = at => view.getUint16(at, true), u32 = at => view.getUint32(at, true);
+    const invalid = () => fail('Не удалось открыть XLSX. Сохраните файл без пароля в формате XLSX или CSV.');
+    let end = bytes.length - 22;
+    while (end >= 0 && end >= bytes.length - 65557 && (u32(end) !== 0x06054b50 || end + 22 + u16(end+20) !== bytes.length)) end--;
+    if (end < 0 || end < bytes.length - 65557 || u16(end+4) || u16(end+6)) invalid();
+    const count = u16(end+10);
+    if (!count || count > 512 || count !== u16(end+8)) invalid();
+    let at = u32(end+16), total = 0;
+    if (at + u32(end+12) !== end) invalid();
+    const entries = new Map();
+    for (let i = 0; i < count; i++) {
+      if (at + 46 > end || u32(at) !== 0x02014b50 || (u16(at+8) & 1)) invalid();
+      const n = u16(at+28), next = at + 46 + n + u16(at+30) + u16(at+32);
+      if (next > end || n > 1024) invalid();
+      const name = decode(bytes.subarray(at+46, at+46+n));
+      if (entries.has(name)) invalid();
+      const size = u32(at+24);
+      total += size;
+      if (size > 8 * MB || total > 24 * MB) fail('Книга слишком большая после распаковки. Скопируйте нужную таблицу на отдельный лист новой книги.');
+      entries.set(name, { method: u16(at+10), crc: u32(at+16), packed: u32(at+20), size, start: u32(at+42) });
+      at = next;
+    }
+    if (at !== end) invalid();
+    return async name => {
+      if (!entries.has(name)) invalid();
+      const { method, crc, packed, size, start } = entries.get(name);
+      if (start + 30 > end || u32(start) !== 0x04034b50 || u16(start+8) !== method) invalid();
+      const off = start + 30 + u16(start+26) + u16(start+28);
+      if (off + packed > end) invalid();
+      let out = bytes.subarray(off, off+packed);
+      if (method === 8) {
+        let unpack;
+        try { unpack = new DecompressionStream('deflate-raw'); }
+        catch { fail('Браузер не поддерживает распаковку XLSX. Обновите его или сохраните таблицу в CSV UTF-8.'); }
+        const reader = new Blob([out]).stream().pipeThrough(unpack).getReader();
+        out = new Uint8Array(size);
+        let pos = 0;
+        try {
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            if (pos + value.byteLength > size) { await reader.cancel(); invalid(); }
+            out.set(value, pos);
+            pos += value.byteLength;
+          }
+        } catch { invalid(); }
+        if (pos !== size) invalid();
+      } else if (method !== 0) invalid();
+      if (out.length !== size || crc32(out) !== crc) invalid();
+      const source = decode(out);
+      if (/<!DOCTYPE|<!ENTITY|<\?xml-stylesheet/i.test(source) || source.split('<', 400001).length > 400000) invalid();
+      const doc = new DOMParser().parseFromString(source, 'application/xml');
+      if (doc.getElementsByTagNameNS('*', 'parsererror').length) invalid();
+      return doc;
+    };
+  }
+
+  const all = (node, tag) => node.getElementsByTagNameNS('*',tag);
+  const richText = node => Array.from(all(node, 't')).filter(t => t.parentElement.localName !== 'rPh')
+    .map(t => t.textContent).join('').replace(/_x([0-9a-f]{4})_/gi, (_,hex) => String.fromCharCode(parseInt(hex,16)));
+  async function xlsx(bytes) {
+    const xml = zipReader(bytes);
+    const book = await xml('xl/workbook.xml');
+    const sheet = all(book,'sheet')[0];
+    if (!sheet) fail('Книга без листов. Добавьте первый лист с таблицей.');
+    const rels = Array.from(all(await xml('xl/_rels/workbook.xml.rels'),'Relationship'));
+    const relId = Array.from(sheet.attributes).find(a => a.localName === 'id')?.value;
+    const target = rel => {
+      const path = rel?.getAttribute('Target') || '';
+      if (rel?.getAttribute('TargetMode') === 'External' || !path || path.includes('..') || /[:\\]/.test(path))
+        fail('Нужна обычная книга XLSX без внешних ссылок на таблицу.');
+      return path.startsWith('/') ? path.slice(1) : 'xl/' + path.replace(/^\.\//,'');
+    };
+    const first = rels.find(r => r.getAttribute('Id') === relId && r.getAttribute('Type')?.endsWith('/worksheet'));
+    if (!first) fail('Поместите данные на первый обычный лист Excel.');
+    const doc = await xml(target(first));
+    const data = all(doc, 'sheetData')[0];
+    if (!data) fail('На первом листе не найдено таблицы.');
+    const formula = all(data,'f')[0];
+    if (formula) fail('На первом листе есть формула' + (formula.parentElement.getAttribute('r') ? ' в ячейке ' + formula.parentElement.getAttribute('r').slice(0,12) : '') + '. Скопируйте таблицу и вставьте только значения.');
+    const shared = rels.find(r => r.getAttribute('Type')?.endsWith('/sharedStrings'));
+    const strings = shared ? Array.from(all(await xml(target(shared)), 'si'), richText) : [];
+    const rows = [];
+    let chars = 0, prev = 0;
+    for (const item of all(data,'row')) {
+      const rn = item.hasAttribute('r') ? Number(item.getAttribute('r')) : prev + 1;
+      if (!Number.isInteger(rn) || rn <= prev) fail('Нарушена нумерация строк Excel. Пересохраните книгу.');
+      prev = rn;
+      const row = [];
+      for (const cell of all(item,'c')) {
+        const ref = cell.getAttribute('r');
+        let col = row.length;
+        if (ref) {
+          const m = /^([A-Z]{1,3})(\d+)$/.exec(ref);
+          if (!m || +m[2] !== rn) fail('Ошибка в адресах ячеек. Пересохраните книгу.');
+          col = 0;
+          for (const letter of m[1]) col = col * 26 + letter.charCodeAt(0) - 64;
+          col--;
+        }
+        let value = all(cell,'v')[0]?.textContent || '';
+        const type = cell.getAttribute('t');
+        if (type === 's') {
+          if (!/^\d+$/.test(value) || strings[+value] === undefined) fail('Не удалось прочитать строку ' + rn + ' в книге Excel.');
+          value = strings[+value];
+        } else if (type === 'inlineStr') value = richText(cell);
+        else if (type === 'e') fail('Ошибка в ячейке Excel. Проверьте строку ' + rn + '.');
+        else if (type === 'b') value = value === '1' ? 'TRUE' : 'FALSE';
+        if (!value) continue;
+        limitRows(rn);
+        limitCols(col+1);
+        chars += value.length;
+        if (chars > 4 * MB) fail('Слишком много текста. Оставьте только нужные столбцы.');
+        if (col < row.length) fail('Повторяются ячейки в строке ' + rn + '.');
+        while (row.length < col) row.push('');
+        row.push(value);
+      }
+      if (row.length) {
+        while (rows.length < rn-1) rows.push([]);
+        rows.push(row);
+      }
+    }
+    return trimEnd(rows);
+  }
+
+  async function read(file) {
+    if (!file || !/\.(csv|tsv|xlsx)$/i.test(file.name)) fail('Выберите таблицу XLSX или CSV в кодировке UTF-8.');
+    if (file.size > 2 * MB) fail('Файл больше 2 МБ. Удалите лишние листы и столбцы.');
+    if (!file.size) fail('Файл пуст.');
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    return /\.xlsx$/i.test(file.name) ? xlsx(bytes) : csv(decode(bytes));
+  }
+
+  // Store small XML parts uncompressed so the exported example opens offline.
+  function pack(files) {
+    const body = [], directory = [];
+    let offset = 0, dirSize = 0;
+    for (const [path, content] of Object.entries(files)) {
+      const file = encoder.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' + content);
+      const name = encoder.encode(path);
+      const head = new DataView(new ArrayBuffer(30));
+      head.setUint32(0,0x04034b50,true);
+      head.setUint16(4,20,true);
+      head.setUint16(12,33,true);
+      head.setUint32(14,crc32(file),true);
+      head.setUint32(18,file.length,true);
+      head.setUint32(22,file.length,true);
+      head.setUint16(26,name.length,true);
+      const meta = new DataView(new ArrayBuffer(46));
+      meta.setUint32(0,0x02014b50,true);
+      meta.setUint16(4,20,true);
+      new Uint8Array(meta.buffer,6,26).set(new Uint8Array(head.buffer,4,26));
+      meta.setUint32(42,offset,true);
+      body.push(head.buffer,name,file);
+      directory.push(meta.buffer,name);
+      offset += 30 + name.length + file.length;
+      dirSize += 46 + name.length;
+    }
+    const end = new DataView(new ArrayBuffer(22));
+    end.setUint32(0,0x06054b50,true);
+    end.setUint16(8,directory.length/2,true);
+    end.setUint16(10,directory.length/2,true);
+    end.setUint32(12,dirSize,true);
+    end.setUint32(16,offset,true);
+    return new Blob([...body,...directory,end.buffer], { type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  }
+  function column(n) {
+    let name = '';
+    for (n++;n;n = Math.floor((n-1)/26)) name = String.fromCharCode(65+(n-1)%26) + name;
+    return name;
+  }
+  const escapeText = text => String(text).replace(/_x(?=[0-9a-f]{4}_)/gi,'_x005F_x')
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g,'')
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\r/g,'&#13;');
+  function download(name, rows) {
+    if (!rows.length || !rows[0].length) fail('Нет строк для выгрузки.');
+    const widths = [];
+    const data = rows.map((row, i) => {
+      const cells = row.map((v, j) => {
+        const val = v ?? '';
+        if (String(val).length > 32767) fail('Сократите текст в строке ' + (i+1) + '. Excel поддерживает до 32 767 символов в ячейке.');
+        widths[j] = Math.min(60, Math.max(widths[j] || 12, Math.ceil(String(val).length * 1.15) + (i ? 2 : 5)));
+        const start = '<c r="' + column(j) + (i+1) + '" s="' + (i ? 0 : 1) + '"';
+        // All text, including strings beginning with =, +, - or @, is explicit inlineStr.
+        return Number.isFinite(val) ? start + '><v>' + val + '</v></c>' :
+          start + ' t="inlineStr"><is><t xml:space="preserve">' + escapeText(val) + '</t></is></c>';
+      }).join('');
+      return '<row r="' + (i+1) + '">' + cells + '</row>';
+    }).join('');
+    const cols = widths.map((w, j) => '<col min="' + (j+1) + '" max="' + (j+1) + '" width="' + w + '" customWidth="1"/>').join('');
+    const doc = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+    const rel = 'http://schemas.openxmlformats.org/package/2006/relationships';
+    const main = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
+    const type = 'application/vnd.openxmlformats-officedocument.spreadsheetml.';
+    const range = 'A1:' + column(widths.length-1) + rows.length;
+    const blob = pack({
+      '[Content_Types].xml': '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="' + type + 'sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="' + type + 'worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="' + type + 'styles+xml"/></Types>',
+      '_rels/.rels': '<Relationships xmlns="' + rel + '"><Relationship Id="rId1" Type="' + doc + '/officeDocument" Target="xl/workbook.xml"/></Relationships>',
+      'xl/workbook.xml': '<workbook xmlns="' + main + '" xmlns:r="' + doc + '"><sheets><sheet name="Таблица" sheetId="1" r:id="rId1"/></sheets></workbook>',
+      'xl/_rels/workbook.xml.rels': '<Relationships xmlns="' + rel + '"><Relationship Id="rId1" Type="' + doc + '/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="' + doc + '/styles" Target="styles.xml"/></Relationships>',
+      'xl/styles.xml': '<styleSheet xmlns="' + main + '"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>',
+      'xl/worksheets/sheet1.xml': '<worksheet xmlns="' + main + '"><dimension ref="' + range + '"/><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>' + cols + '</cols><sheetData>' + data + '</sheetData><autoFilter ref="' + range + '"/></worksheet>'
+    });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+  }
+  window.TableIO = Object.freeze({ read, download });
+})();
+</script>
+<script>(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const buttons = [...document.querySelectorAll('.drop')];
+  const filters = [...document.querySelectorAll('[data-filter]')];
+  const files = [$('before'),$('after')];
+  const loaded = [null,null], runs = [0,0], pending = [false,false], errors = ['',''];
+  const header = ['Код','Сеанс','Заявки','Мест'];
+  const samples = [
+    [header,
+    ['КП-101','Ветер с моря · 11:00',20,20],
+    ['КП-102','Четвёртый этаж · 13:15',12,16],
+    ['КП-103','Сад на крыше · 16:00',18,24],
+    ['КП-104','Ночной экспресс · 19:30',17,20],
+    ['КП-105','Письма из мая · 21:00',15,15]],
+    [header,
+    ['КП-104','Ночной экспресс · 19:30',23,20],
+    ['КП-101','Ветер с моря · 11:00',16,20],
+    ['КП-102','Четвёртый этаж · 13:15',16,16],
+    ['КП-103','Сад на крыше · 16:00',18,24],
+    ['КП-106','Три моста · 21:30',10,24]]
+  ];
+  let rows = [], demo = false, focus = 'all', qty = 23;
+  const number = n => new Intl.NumberFormat('ru-RU').format(n);
+  const absWord = (n,one,few,many) => n%100>=11 && n%100<=14 ? many : n%10===1 ? one : n%10>=2 && n%10<=4 ? few : many;
+  const seats = n => number(n)+' '+absWord(n,'место','места','мест');
+  const lack = n => 'Нужно ещё '+seats(n);
+  const norm = s=>String(s??'').trim();
+  const fail = s=>{throw new Error(s)};
+  const text = (kind,val)=>{const a=document.createElement(kind);a.textContent=val;return a;};
+  for(let i=0;i<20;i++){
+    const seat = document.createElementNS('http://www.w3.org/2000/svg','svg');
+    seat.setAttribute('viewBox','0 0 32 32');
+    const use=document.createElementNS(seat.namespaceURI,'use');
+    use.setAttribute('href','#seat');seat.append(use);$('chips').append(seat);
+  }
+  function parse(matrix){
+    if (!matrix.length) fail('Добавьте заголовки и хотя бы один сеанс.');
+    const labels=Array.from(matrix[0],x=>norm(x).replace(/^\uFEFF/,'').toLowerCase());
+    const pos=header.map(name=>{
+      const i=labels.indexOf(name.toLowerCase());
+      if (i<0) fail('Нет столбца «'+name+'». Нужны «Код», «Сеанс», «Заявки» и «Мест».');
+      if (labels.lastIndexOf(name.toLowerCase())!==i) fail('Столбец «'+name+'» встречается дважды.');
+      return i;
+    });
+    const map=new Map();
+    matrix.forEach((line,i)=>{
+      if(!i || !line?.some(v=>norm(v)))return;
+      const [code,title,booked,capacity]=pos.map(p=>norm(line[p]));
+      const where='Строка '+(i+1)+'. ';
+      if (!code||!title) fail(where+'Заполните код и название сеанса.');
+      if(code.length>80||title.length>180) fail(where+'Сократите код до 80 символов и название сеанса до 180.');
+      if(map.has(code))fail(where+'Код «'+code+'» повторяется. Нужен отдельный код для каждого сеанса.');
+      [booked,capacity].forEach((v,j)=>{
+        if (!/^\d+(?:\.0+)?$/.test(v) || +v>1000000) fail(where+'В столбце «'+header[2+j]+'» нужно целое число от 0 до 1 000 000.');
+      });
+      map.set(code,{code,title,booked:+booked,capacity:+capacity});
+    });
+    if(!map.size)fail('Нет данных. Добавьте хотя бы один сеанс после заголовков.');
+    return map;
+  }
+  function compare(oldList,newList){
+    return [...new Set([...newList.keys(),...oldList.keys()])].map(code=>{
+      const a=oldList.get(code), b=newList.get(code), title=(b||a).title;
+      const delta=a&&b ? b.booked-a.booked : null;
+      const free=b ? b.capacity-b.booked : null;
+      const missing=b ? Math.max(-free,0):0;
+      const extra=a&&b ? Math.max(0, free - Math.max(a.capacity-a.booked,0)) : 0;
+      const diff=!a||!b||delta!==0||a.capacity!==b.capacity||a.title!==b.title;
+      const note=[];
+      if(!a)note.push('Новый сеанс');
+      if(a&&b&&a.title!==b.title)note.push('Было «'+a.title+'»');
+      if(a&&b&&a.capacity!==b.capacity)note.push('Мест было '+number(a.capacity));
+      if(extra)note.push('Освободилось '+seats(extra));
+      if(!diff)note.push('Без изменений');
+      const status=!b ? 'Нет в новой версии' : missing ? lack(missing) : !free ? 'Свободных мест нет' : 'Свободно '+seats(free);
+      const action=!b ? 'Уточнить, почему сеанса нет во второй таблице' :
+        missing ? 'Проверить заявки и найти ещё '+seats(missing) : !free ? 'Проверить, закрыта ли запись' : 'Можно принять ещё '+number(free)+' '+absWord(free,'заявку','заявки','заявок');
+      return {code,title,a,b,delta,free,missing,diff,note:note.join(' · '),status,action};
+    }).sort((x,y)=>y.missing-x.missing || Number(!y.b)-Number(!x.b) || Number(y.diff)-Number(x.diff) || x.code.localeCompare(y.code,'ru',{numeric:true}));
+  }
+  function paintTable(){
+    const body=document.createDocumentFragment();
+    const visible=rows.filter(r=>focus==='all'||(focus==='short'?r.missing:r.diff));
+    for (const r of visible){
+      const tr=document.createElement('tr');
+      if(r.missing)tr.className='problem';
+      const first=text('td',r.title);first.append(text('small',r.code));tr.append(first);
+      [r.a?.booked,r.b?.booked,r.delta,r.b?.capacity].forEach((v,i)=>{
+        const cell=text('td',v==null?'—':(i===2&&v>0?'+':'')+number(v));
+        cell.dataset.label=['Было','Стало','Разница','Мест'][i];
+        tr.append(cell);
+      });
+      const result=text('td',r.status);if(r.note)result.append(text('small',r.note));tr.append(result);
+      body.append(tr);
+    }
+    $('lines').replaceChildren(body);$('none').hidden=!!visible.length;
+    filters.forEach(btn=>btn.setAttribute('aria-pressed',String(focus===btn.dataset.filter)));
+  }
+  function render(){
+    let a,b;
+    if (demo){
+      a=parse(samples[0]);b=parse(samples[1]);b.get('КП-104').booked=qty;
+    }else{[a,b]=loaded;}
+    rows=compare(a,b);
+    const bad=rows.filter(r=>r.missing);
+    const total=bad.reduce((sum,r)=>sum+r.missing,0);
+    const gone=rows.filter(r=>!r.b).length;
+    $('tag').textContent=demo?'Пример на вымышленных данных':'Результат сверки';
+    $('headline').textContent=bad.length ? lack(total) : 'Мест хватает на все заявки';
+    let line;
+    if(bad.length===1){
+      const x=bad[0];
+      line='«'+x.title+'» — '+number(x.b.booked)+' '+absWord(x.b.booked,'заявка','заявки','заявок')+', в зале '+seats(x.b.capacity)+'. Проверьте заявки и подберите зал минимум на '+seats(x.b.booked)+'.';
+    }else if(bad.length){
+      line='Сеансов с нехваткой мест — '+bad.length+'. Больше всего мест нужно добавить на сеанс «'+bad[0].title+'» ('+number(bad[0].missing)+').';
+    }else{
+      line='Число заявок на каждый сеанс в новой таблице укладывается в размер зала.';
+    }
+    if(gone) line+=' В новой таблице '+(gone===1?'нет одного сеанса. Проверьте, почему он пропал.':'отсутствуют сеансы ('+gone+'). Уточните причину.');
+    $('advice').textContent=line;
+    $('try').hidden=!demo;
+    if(demo){
+      $('count').value=String(qty);
+      $('less').disabled=qty<=0;$('more').disabled=qty>=100;
+      $('restore').hidden=qty===23;
+      $('impact').textContent=qty>20?lack(qty-20):qty===20?'Все места заняты':'Свободно '+seats(20-qty);
+    }
+    $('scope').textContent='В первой таблице сеансов — '+a.size+', во второй — '+b.size+'. Сравниваем по коду. Прочерк означает, что сравнение невозможно. В Excel попадут все строки, включая скрытые фильтром.';
+    paintTable();
+  }
+  function show(example){
+    demo=example;focus='all';qty=23;render();
+    $('start').hidden=true;$('report').hidden=false;
+    $('headline').focus({preventScroll:true});window.scrollTo(0,0);
+  }
+  function home(){
+    if(location.hash==='#example')history.replaceState(null,'',location.pathname+location.search);
+    $('start').hidden=false;$('report').hidden=true;rows=[];$('lines').replaceChildren();
+    $('sample').focus({preventScroll:true});window.scrollTo(0,0);
+  }
+  function fileUI(){
+    const count=loaded.filter(Boolean).length;
+    $('compare').disabled=count!==2||pending.some(Boolean);
+    $('hint').textContent=pending.some(Boolean)?'Читаем таблицу…':count===2?'Обе таблицы готовы':count?'Выберите вторую таблицу':'XLSX или CSV, до 2 МБ каждый';
+    $('error').textContent=errors.filter(Boolean).join(' ');$('error').hidden=!errors.some(Boolean);
+  }
+  async function pick(i,items){
+    const id=++runs[i],button=buttons[i],msg=button.querySelector('small');
+    files[i].value='';loaded[i]=null;errors[i]='';pending[i]=!!items.length;
+    button.classList.remove('loaded');button.nextElementSibling.hidden=true;
+    msg.textContent=items.length?'Читаем таблицу…':'Выбрать или перетащить файл';fileUI();
+    if(!items.length)return;
+    try{
+      if(items.length!==1)fail('Выберите один файл для каждой версии.');
+      const file=items[0];
+      const data=parse(await TableIO.read(file));
+      if(id!==runs[i])return;
+      loaded[i]=data;
+      msg.textContent=file.name+' · '+data.size+' '+absWord(data.size,'сеанс','сеанса','сеансов');
+      button.classList.add('loaded');button.nextElementSibling.hidden=false;
+    }catch(error){
+      if(id!==runs[i])return;
+      errors[i]=(i?'Новая версия. ':'Исходная версия. ')+error.message;
+      msg.textContent='Выбрать другой файл';
+    }finally{
+      if(id===runs[i]){pending[i]=false;fileUI();}
+    }
+  }
+  buttons.forEach((button,i)=>{
+    button.onclick=()=>files[i].click();
+    files[i].onchange=()=>{if(files[i].files.length)pick(i,[...files[i].files]);};
+    button.ondragover=e=>{e.preventDefault();button.classList.add('drag')};
+    button.ondragleave=()=>button.classList.remove('drag');
+    button.ondrop=e=>{e.preventDefault();button.classList.remove('drag');pick(i,[...e.dataTransfer.files])};
+    button.nextElementSibling.onclick=()=>{pick(i,[]);button.focus();};
+    $('template'+i).onclick=()=>TableIO.download(i?'02-novaya.xlsx':'01-ishodnaya.xlsx',samples[i]);
+  });
+  document.addEventListener('dragover',e=>e.preventDefault());
+  document.addEventListener('drop',e=>e.preventDefault());
+  $('compare').onclick=()=>{if(loaded.every(Boolean))show(false)};
+  $('sample').onclick=()=>show(true);
+  if(location.hash==='#example')show(true);
+  window.addEventListener('hashchange',()=>{if(location.hash==='#example')show(true)});
+  $('reset').onclick=$('home').onclick=home;
+  $('less').onclick=()=>{if(qty>0){qty--;render()}};
+  $('more').onclick=()=>{if(qty<100){qty++;render()}};
+  $('restore').onclick=()=>{qty=23;render();$('less').focus()};
+  $('how').onclick=$('formats').onclick=()=>$('format').showModal();
+  $('dismiss').onclick=()=>$('format').close();
+  filters.forEach(btn=>btn.onclick=()=>{focus=btn.dataset.filter;paintTable()});
+  $('export').onclick=()=>{
+    const report=[['Код','Сеанс раньше','Сеанс сейчас','Заявки раньше','Заявки сейчас','Изменение заявок','Мест раньше','Мест сейчас','Не хватает мест','Свободно сейчас','Результат','Примечание','Что проверить']];
+    rows.forEach(r=>report.push([r.code,r.a?.title??'',r.b?.title??'',r.a?.booked??'',r.b?.booked??'',r.delta??'',r.a?.capacity??'',r.b?.capacity??'',r.b?r.missing:'',r.b?Math.max(r.free,0):'',r.status,r.note,r.action]));
+    TableIO.download(demo?'primer-sverki.xlsx':'sverka-mest.xlsx',report);
+  };
+})();
+</script>
+</body></html>
